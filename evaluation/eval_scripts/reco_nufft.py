@@ -104,6 +104,26 @@ def _locations(seq: pp.Sequence) -> tuple[np.ndarray, tuple[int, int]]:
     return np.ascontiguousarray(locations), (ny, nx)
 
 
+def split_echoes(samples: np.ndarray, n_echoes: int, readout: int) -> np.ndarray:
+    """Every other readout belongs to one echo.
+
+    A readout is ``readout`` consecutive samples, taken from the sequence.
+    Echo ``i`` is readouts ``i, i + n_echoes, ...``. A signal ``(n,)`` and
+    locations ``(n, 2)`` use the same split. The result has shape
+    ``(n_echoes, n // n_echoes, *rest)``.
+    """
+    n = int(samples.shape[0])
+    if readout < 1 or n % readout != 0:
+        raise ValueError(f'{n} samples are not a whole number of readouts of {readout}')
+    readouts = samples.reshape(-1, readout, *samples.shape[1:])
+    if readouts.shape[0] % n_echoes != 0:
+        raise ValueError(f'{readouts.shape[0]} readouts do not divide into {n_echoes} echoes')
+    return np.stack(
+        [readouts[i::n_echoes].reshape(-1, *samples.shape[1:]) for i in range(n_echoes)],
+        axis=0,
+    )
+
+
 def _require_mri_nufft() -> None:
     """Stop unless the reconstruction package is the pinned release."""
     try:
@@ -118,11 +138,46 @@ def _require_mri_nufft() -> None:
         )
 
 
-def reconstruct(seq_path: Path, signal: np.ndarray) -> np.ndarray:
-    """Return the 2D complex image (complex128)."""
-    _require_mri_nufft()
+def _adjoint(locations: np.ndarray, signal: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    """One finufft adjoint. ``locations`` and ``signal`` are a single echo."""
     from mrinufft import get_operator
 
+    if locations.shape[0] != signal.size:
+        raise ValueError(
+            f'signal has {signal.size} samples, trajectory has {locations.shape[0]}'
+        )
+    with warnings.catch_warnings():
+        warnings.filterwarnings('ignore', module=r'mrinufft\._utils')
+        operator = get_operator('finufft')(
+            samples=np.ascontiguousarray(locations), shape=shape, n_coils=1,
+        )
+        image = np.asarray(operator.adj_op(np.ascontiguousarray(signal)))
+    image = np.asarray(image, dtype=np.complex128)
+    if image.shape != shape:
+        raise ValueError(f'adjoint returned {image.shape}, expected {shape}')
+    return image
+
+
+def phase_difference(first: np.ndarray, second: np.ndarray) -> np.ndarray:
+    """Wrapped phase of ``second`` relative to ``first``, in [-π, π].
+
+    A pixel is a magnitude times exp(iφ). Conjugating flips the sign of φ,
+    so the product has phase φ₂ − φ₁ and its angle is that difference, wrapped.
+    Echo 1 is ``first`` and echo 2 is ``second``.
+    """
+    return np.angle(np.asarray(second) * np.conj(first))
+
+
+def reconstruct(seq_path: Path, signal: np.ndarray, multiecho: int = 1) -> np.ndarray:
+    """Return the complex image, or one image per echo.
+
+    ``multiecho`` is 1 for a single readout. For 2, every other readout is the
+    second echo. The readout length is ``Nx`` from the sequence. The result
+    then has shape ``(multiecho, Ny, Nx)``. Case 1 uses 2.
+    """
+    if multiecho < 1:
+        raise ValueError(f'multiecho is {multiecho}')
+    _require_mri_nufft()
     signal = _complex128(signal, 'signal')
     seq = pp.Sequence()
     seq.read(str(seq_path))
@@ -131,11 +186,20 @@ def reconstruct(seq_path: Path, signal: np.ndarray) -> np.ndarray:
         raise ValueError(
             f'signal has {signal.size} samples, .seq ADC trajectory has {locations.shape[0]}'
         )
-    with warnings.catch_warnings():
-        warnings.filterwarnings('ignore', module=r'mrinufft\._utils')
-        operator = get_operator('finufft')(samples=locations, shape=shape, n_coils=1)
-        image = np.asarray(operator.adj_op(signal))
-    return np.asarray(image, dtype=np.complex128)
+    if multiecho == 1:
+        return _adjoint(locations, signal, shape)
+    readout = shape[1]
+    echo_signals = split_echoes(signal, multiecho, readout)
+    echo_locations = split_echoes(locations, multiecho, readout)
+    per_echo = shape[0] * shape[1]
+    if echo_signals.shape[1] != per_echo:
+        raise ValueError(
+            f'each echo has {echo_signals.shape[1]} samples, image is {shape[0]} x {shape[1]}'
+        )
+    return np.stack(
+        [_adjoint(echo_locations[i], echo_signals[i], shape) for i in range(multiecho)],
+        axis=0,
+    )
 
 
 def main() -> None:
@@ -143,11 +207,13 @@ def main() -> None:
     parser.add_argument('seq', type=Path, help='Pulseq .seq that produced the signal')
     parser.add_argument('signal', type=Path, help='floating .npy or HDF5 ADC')
     parser.add_argument('-o', '--out', type=Path, required=True, help='complex image .npy')
+    parser.add_argument('--multiecho', type=int, default=1, help='echoes (2 takes every other readout)')
     args = parser.parse_args()
 
-    image = reconstruct(args.seq, load_signal(args.signal))
+    image = reconstruct(args.seq, load_signal(args.signal), multiecho=args.multiecho)
     np.save(args.out, image)
-    print(f'{args.out}: {image.shape[0]} x {image.shape[1]}  {image.dtype}')
+    shape = ' x '.join(str(n) for n in image.shape)
+    print(f'{args.out}: {shape}  {image.dtype}')
 
 
 if __name__ == '__main__':

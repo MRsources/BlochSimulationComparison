@@ -5,7 +5,7 @@ Accepted signal layouts, one of:
 - ``signal``: a complex floating dataset, shape ``(n,)``
 - ``signal_real`` and ``signal_imag``: real floating datasets, same shape ``(n,)``
 
-``n`` is 1024 for ``case0`` and 4096 for ``case1`` … ``case4``.
+``n`` is 5549 for ``case0``, 8192 for ``case1``, and 4096 for ``case2`` … ``case4``.
 Every value must be finite. ``submission.json`` is the sheet. ``README.md`` in
 a submission folder is generated later and is not part of the entry. Any other
 file is an optional run script: the name and the file type are not fixed, and
@@ -27,7 +27,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-EXPECTED_SAMPLES = {0: 1024, 1: 4096, 2: 4096, 3: 4096, 4: 4096}
+EXPECTED_SAMPLES = {0: 5549, 1: 8192, 2: 4096, 3: 4096, 4: 4096}
 CASE_NAME = re.compile(r'case([0-4])\.(h5|hdf5)$', re.IGNORECASE)
 
 

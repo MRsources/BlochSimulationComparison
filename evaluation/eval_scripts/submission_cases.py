@@ -84,8 +84,9 @@ def collect_case(
         names.append(folder.name)
         signals.append(signal)
         if imaging:
-            image = reconstruct(seq_path, signal)
-            print(f'  {folder.name} case{index}: {image.shape[0]} x {image.shape[1]}')
+            image = reconstruct(seq_path, signal, multiecho=2 if index == 1 else 1)
+            shape = ' x '.join(str(n) for n in image.shape)
+            print(f'  {folder.name} case{index}: {shape}')
             images.append(image)
     return names, signals, images
 

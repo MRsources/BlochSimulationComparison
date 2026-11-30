@@ -34,7 +34,9 @@ system = pp.Opts(
 )
 
 
-def write_seq(seq, path, name: str, nx: int | None = None, ny: int | None = None) -> None:
+def write_seq(
+    seq, path, name: str, nx: int | None = None, ny: int | None = None, echoes: int | None = None,
+) -> None:
     """Check timing, attach the challenge definitions, and write the published ``.seq``."""
     if (nx is None) != (ny is None):
         raise ValueError('nx and ny are set together')
@@ -53,5 +55,7 @@ def write_seq(seq, path, name: str, nx: int | None = None, ny: int | None = None
     if nx is not None:
         seq.set_definition(key='Nx', value=int(nx))
         seq.set_definition(key='Ny', value=int(ny))
+    if echoes is not None:
+        seq.set_definition(key='Echoes', value=int(echoes))
     seq.write(str(path))
     print(f'wrote {path}')

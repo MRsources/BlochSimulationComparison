@@ -1,4 +1,4 @@
-"""Case 1: RF-spoiled gradient echo (FLASH). The baseline case.
+"""Case 1: RF-spoiled gradient echo (FLASH) with two readouts.
 
 Closely modelled on PyPulseq v1.5.0 ``examples/scripts/write_gre.py``. The
 structure, variable names and parameter values are kept so that the difference
@@ -12,6 +12,10 @@ Deviations from the example, and why:
   * FOV and matrix come from common.py
   * TE 5 ms -> 6 ms, because the shared system has a longer RF ringdown time
     (100 us instead of 20 us) and the original TE no longer fits
+  * TR 12 ms -> 16.28 ms, so a second readout and the wait before it still
+    leave room for the spoilers
+  * after the first ADC block, a delay and the same readout gradient with the
+    opposite sign. The reversed readout is centered at 12 ms
 
 What this case probes: steady state over the echo train, RF and gradient
 spoiling, and plain Cartesian gradient handling.
@@ -38,8 +42,9 @@ from common import FOV, NX, NY, SLICE_THICKNESS, system, write_seq  # noqa: E402
 # Parameters
 # ---------------------------------------------------------------------------
 alpha = 10  # [deg] flip angle
-TR = 12e-3  # [s]
+TR = 16.28e-3  # [s] room for the second readout and the wait before it
 TE = 6e-3  # [s]
+TE2 = 12e-3  # [s] center of the reversed readout
 rf_spoiling_inc = 117  # [deg] RF spoiling phase increment
 
 
@@ -61,9 +66,10 @@ def main(plot: bool = False, write: bool = True, seq_filename: str = 'case1_gre.
         use='excitation',
     )
 
-    # Readout, phase encoding and prewinders
+    # Readout, phase encoding and prewinders. The second lobe reverses kx.
     delta_k = 1 / FOV
     gx = pp.make_trapezoid(channel='x', flat_area=NX * delta_k, flat_time=3.2e-3, system=system)
+    gx_neg = pp.make_trapezoid(channel='x', flat_area=-NX * delta_k, flat_time=3.2e-3, system=system)
     adc = pp.make_adc(num_samples=NX, duration=gx.flat_time, delay=gx.rise_time, system=system)
     gx_pre = pp.make_trapezoid(channel='x', area=-gx.area / 2, duration=1e-3, system=system)
     phase_areas = (np.arange(NY) - NY / 2) * delta_k
@@ -88,15 +94,31 @@ def main(plot: bool = False, write: bool = True, seq_filename: str = 'case1_gre.
         )
         * seq.grad_raster_time
     )
+    # Wait between the end of the first lobe and the start of the reversed one.
+    delay_TE2 = (
+        math.ceil(
+            (TE2 - TE - pp.calc_duration(gx) - pp.eps) / seq.grad_raster_time
+        )
+        * seq.grad_raster_time
+    )
     delay_TR = (
         np.ceil(
-            (TR - pp.calc_duration(gz, rf) - pp.calc_duration(gx_pre) - pp.calc_duration(gx) - delay_TE)
+            (
+                TR
+                - pp.calc_duration(gz, rf)
+                - pp.calc_duration(gx_pre)
+                - pp.calc_duration(gx)
+                - delay_TE
+                - delay_TE2
+                - pp.calc_duration(gx_neg)
+            )
             / seq.grad_raster_time
         )
         * seq.grad_raster_time
     )
 
     assert np.all(delay_TE >= 0), f'TE too short by {-delay_TE * 1e3:.3f} ms'
+    assert np.all(delay_TE2 >= 0), f'second echo overlaps the first by {-delay_TE2 * 1e3:.3f} ms'
     assert np.all(delay_TR >= pp.calc_duration(gx_spoil, gz_spoil)), 'TR too short for the spoilers'
 
     # ======
@@ -122,17 +144,22 @@ def main(plot: bool = False, write: bool = True, seq_filename: str = 'case1_gre.
         seq.add_block(gx_pre, gy_pre, gz_reph)
         seq.add_block(pp.make_delay(delay_TE))
         seq.add_block(gx, adc)
+        seq.add_block(pp.make_delay(delay_TE2))
+        seq.add_block(gx_neg, adc)
         gy_pre.amplitude = -gy_pre.amplitude  # rewind the phase encode
         seq.add_block(pp.make_delay(delay_TR), gx_spoil, gy_pre, gz_spoil)
 
-    print(f'GRE: {NY} TRs of {TR * 1e3:.1f} ms, TE {TE * 1e3:.1f} ms, alpha {alpha} deg')
+    print(
+        f'GRE: {NY} TRs of {TR * 1e3:.2f} ms, '
+        f'TE {TE * 1e3:.1f} ms, second TE {TE2 * 1e3:.1f} ms, alpha {alpha} deg'
+    )
     print(f'     matrix {NX} x {NY}, FOV {FOV * 1e3:.0f} mm, slice {SLICE_THICKNESS * 1e3:.0f} mm')
 
     if plot:
         seq.plot(time_range=(0.0, 2 * TR), stacked=True, show_guides=True)
 
     if write:
-        write_seq(seq, Path(__file__).parent / seq_filename, 'case1_gre', NX, NY)
+        write_seq(seq, Path(__file__).parent / seq_filename, 'case1_gre', NX, NY, echoes=2)
 
     return seq
 
