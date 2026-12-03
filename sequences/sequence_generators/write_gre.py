@@ -1,4 +1,4 @@
-"""Case 1: RF-spoiled gradient echo (FLASH) with two readouts.
+"""RF-spoiled gradient echo (FLASH) with two readouts.
 
 Closely modelled on PyPulseq v1.5.0 ``examples/scripts/write_gre.py``. The
 structure, variable names and parameter values are kept so that the difference
@@ -17,13 +17,13 @@ Deviations from the example, and why:
   * after the first ADC block, a delay and the same readout gradient with the
     opposite sign. The reversed readout is centered at 12 ms
 
-What this case probes: steady state over the echo train, RF and gradient
+What it probes: steady state over the echo train, RF and gradient
 spoiling, and plain Cartesian gradient handling.
 
 Run::
 
-    python sequences/sequence_generators/write_case1_gre.py
-    python sequences/sequence_generators/write_case1_gre.py --plot
+    python sequences/sequence_generators/write_gre.py
+    python sequences/sequence_generators/write_gre.py --plot
 """
 
 import argparse

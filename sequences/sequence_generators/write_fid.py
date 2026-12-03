@@ -1,6 +1,6 @@
-"""Case 0: slice-selective FID with 180 refocusing pulse.
+"""Slice-selective FID with a CPMG spin echo.
 
-This case carries no spatial encoding at all: one slice-selective 90 degree
+This sequence carries no spatial encoding at all: one slice-selective 90 degree
 excitation, its rephaser, a delay, then a gradient-free readout of the free
 induction decay. The whole slab contributes to every sample. A slice-selective
 180 degree pulse, centred 40 ms after the excitation centre and phased 90
@@ -8,7 +8,7 @@ degrees from the excitation (CPMG), refocuses that decay, so a spin echo
 forms at 80 ms. The readout is split around that pulse
 and ends at 120 ms, 40 ms after the echo. Short crushers sit on either side of the 180.
 
-What this case probes:
+What it probes:
   * a globally conjugated signal,
   * a global amplitude scale (proton density normalisation, spins per voxel),
   * a global phase offset.
@@ -20,8 +20,8 @@ beat pattern.
 
 Run::
 
-    python sequences/sequence_generators/write_case0_fid.py
-    python sequences/sequence_generators/write_case0_fid.py --plot
+    python sequences/sequence_generators/write_fid.py
+    python sequences/sequence_generators/write_fid.py --plot
 """
 
 import argparse

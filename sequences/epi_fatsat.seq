@@ -12,7 +12,7 @@ B0 3
 BlockDurationRaster 1e-05 
 FOV 0.256 0.256 0.005 
 GradientRasterTime 1e-05 
-Name case4_epi 
+Name epi_fatsat 
 Nx 64 
 Ny 64 
 RadiofrequencyRasterTime 1e-06 
@@ -11216,4 +11216,4 @@ num_samples 3000
 # It can be reproduced/verified with md5sum if the file trimmed to the position right above [SIGNATURE]
 # The new line character preceding [SIGNATURE] BELONGS to the signature (and needs to be stripped away for recalculating/verification)
 Type md5
-Hash fceaca690ed75d56adbc2b64ebdc9962
+Hash b28d1ecff081d32a170aba4b2ba4cfc1

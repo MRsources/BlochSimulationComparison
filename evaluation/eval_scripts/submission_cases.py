@@ -19,6 +19,7 @@ CASES = (
     (2, 'case2_tse', 'case2_tse.seq', True),
     (3, 'case3_epi', 'case3_epi.seq', True),
     (4, 'case4_epi_t2star', 'case3_epi.seq', True),
+    (5, 'case5_epi_fatsat', 'epi_fatsat.seq', True),
 )
 _WORDS = {
     'fid': 'FID',
@@ -26,6 +27,7 @@ _WORDS = {
     'tse': 'TSE',
     'epi': 'EPI',
     't2star': 'T2*',
+    'fatsat': 'fat-sat',
 }
 CASE_LABELS = {
     0: 'FID',
@@ -33,11 +35,12 @@ CASE_LABELS = {
     2: 'TSE, 4 shots × 16 echoes',
     3: "EPI, T2' = inf",
     4: "EPI, published T2'",
+    5: "EPI with CHESS fat-sat, T2' = inf",
 }
 
 
 def header(stem: str) -> str:
-    """'case4_epi_t2star' -> 'Case 4 EPI T2*'."""
+    """'case5_epi_fatsat' -> 'Case 5 EPI fat-sat'."""
     case, _, rest = stem.partition('_')
     words = [_WORDS.get(part, part.capitalize()) for part in rest.split('_')]
     return f'Case {case.removeprefix("case")} ' + ' '.join(words)
@@ -51,7 +54,7 @@ def list_submissions(root: Path) -> list[Path]:
     for folder in sorted(path for path in root.iterdir() if path.is_dir()):
         if folder.name.startswith('.'):
             continue
-        if any(folder.glob('case[0-4].h5')):
+        if any(folder.glob('case[0-5].h5')):
             found.append(folder)
     return found
 

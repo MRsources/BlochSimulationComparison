@@ -64,7 +64,7 @@ def submission_dirs(root: Path) -> list[Path]:
         if folder.name.startswith('.'):
             continue
         has_sheet = (folder / 'submission.json').is_file()
-        has_case = any(folder.glob('case[0-4].h5'))
+        has_case = any(folder.glob('case[0-5].h5'))
         if has_sheet or has_case:
             found.append(folder)
     return found

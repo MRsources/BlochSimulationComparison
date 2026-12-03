@@ -1,6 +1,6 @@
-"""Case 4: the case 3 EPI shot with a CHESS fat-sat in front.
+"""The EPI shot with a CHESS fat-sat in front.
 
-The imaging blocks come from ``write_case3_epi`` unchanged. This file only
+The imaging blocks come from ``write_epi`` unchanged. This file only
 adds the saturation pulse and the spoiler that follows it.
 
 The pulse is the PyPulseq fat-sat: an 8 ms, 110 degree Gaussian whose
@@ -12,8 +12,8 @@ transverse magnetisation within 0.1 mm.
 
 Run::
 
-    python sequences/sequence_generators/write_case4_epi.py
-    python sequences/sequence_generators/write_case4_epi.py --plot
+    python sequences/sequence_generators/write_epi_fatsat.py
+    python sequences/sequence_generators/write_epi_fatsat.py --plot
 """
 
 import argparse
@@ -26,7 +26,7 @@ import pypulseq as pp
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from common import NX, NY, system, write_seq  # noqa: E402
-from write_case3_epi import main as epi_sequence  # noqa: E402
+from write_epi import main as epi_sequence  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Parameters
@@ -37,7 +37,7 @@ SAT_FLIP = 110.0  # [deg]
 SPOIL_AREA = 1 / 1e-4  # [1/m] one cycle across 0.1 mm
 
 
-def main(plot: bool = False, write: bool = True, seq_filename: str = 'case4_epi.seq'):
+def main(plot: bool = False, write: bool = True, seq_filename: str = 'epi_fatsat.seq'):
     epi = epi_sequence(write=False)
     seq = pp.Sequence(system)
 
@@ -70,7 +70,7 @@ def main(plot: bool = False, write: bool = True, seq_filename: str = 'case4_epi.
         seq.plot()
 
     if write:
-        write_seq(seq, Path(__file__).parent / seq_filename, 'case4_epi', NX, NY)
+        write_seq(seq, Path(__file__).parent / seq_filename, 'epi_fatsat', NX, NY)
 
     return seq
 

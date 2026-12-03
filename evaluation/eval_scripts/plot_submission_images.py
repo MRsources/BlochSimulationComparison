@@ -55,7 +55,7 @@ from submission_cases import (  # noqa: E402
 )
 
 _FIGURE = re.compile(
-    r'(evaluation/case[0-4]_[A-Za-z0-9_]+/case[0-4]_[A-Za-z0-9_]+\.png)'
+    r'(evaluation/case[0-5]_[A-Za-z0-9_]+/case[0-5]_[A-Za-z0-9_]+\.png)'
     r'(?:\?v=[^"\s]*)?'
 )
 
@@ -120,7 +120,7 @@ def _kspace_adc(signal: np.ndarray, stem: str) -> np.ndarray:
     """ADC in ky-line order. GRE is already stored that way."""
     if stem == 'case2_tse':
         return reorder_tse(signal)
-    if stem in {'case3_epi', 'case4_epi_t2star'}:
+    if stem in {'case3_epi', 'case4_epi_t2star', 'case5_epi_fatsat'}:
         return reorder_epi(signal)
     return signal
 

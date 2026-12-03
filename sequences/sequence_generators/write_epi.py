@@ -1,4 +1,4 @@
-"""Case 3 and case 4: single-shot EPI without ramp sampling.
+"""Single-shot EPI without ramp sampling.
 
 Closely modelled on PyPulseq v1.5.0 ``examples/scripts/write_epi.py`` (the
 example's own description is "demo low-performance EPI sequence without
@@ -15,19 +15,16 @@ Deviations from the example, and why:
     phantom would fold over in the phase encode direction.
   * system limits come from common.py
 
-**One .seq file, two cases.** Case 3 simulates this sequence on the phantom with
-T2' = inf; case 4 simulates the byte-identical file on the phantom that keeps the
-published T2'. The only variable is the phantom, so the difference between a
-tool's case 3 and case 4 result is its intra-voxel dephasing model, isolated.
+``write_epi_fatsat`` plays this shot after a CHESS pulse.
 
-What this case probes: gradient raster and timing under a long echo train, and
+What it probes: gradient raster and timing under a long echo train, and
 accumulation of off-resonance (the phantom's dB0 map, including the fat
 chemical shift at -440 Hz) across that train.
 
 Run::
 
-    python sequences/sequence_generators/write_case3_epi.py
-    python sequences/sequence_generators/write_case3_epi.py --plot
+    python sequences/sequence_generators/write_epi.py
+    python sequences/sequence_generators/write_epi.py --plot
 """
 
 import argparse

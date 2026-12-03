@@ -4,7 +4,7 @@ One entry is one folder, the five ADC files, and a completed copy of [submission
 
 ```
 submissions/NNN_<tool>/
-    case0.h5   case1.h5   case2.h5   case3.h5   case4.h5
+    case0.h5   case1.h5   case2.h5   case3.h5   case4.h5   case5.h5
     submission.json
     simulate.py     optional run script; any name and file type
 ```
@@ -25,7 +25,7 @@ with h5py.File('case0.h5', 'w') as handle:
     # or: handle.create_dataset('signal', data=adc)
 ```
 
-`adc` is one complex vector in acquisition order. Case 0 has 5549 samples. Case 1 has 8192. Cases 2–4 have 4096.
+`adc` is one complex vector in acquisition order. Case 0 has 5549 samples. Case 1 has 8192. Cases 2–5 have 4096.
 
 
 **Complete `submission.json`.** Copy the sheet from the repository root and fill it in.

@@ -1,4 +1,4 @@
-"""Case 2: turbo spin echo (TSE), 16 echoes.
+"""Turbo spin echo (TSE), 16 echoes.
 
 Closely modelled on PyPulseq v1.5.0 ``examples/scripts/write_tse.py``.
 
@@ -14,7 +14,7 @@ Deviations from the example, and why:
     Here the second use is renamed to ``t_ex_block`` / ``t_ref_block``. Same
     numbers, one less way to misread the timing arithmetic.
 
-What this case probes: refocusing, stimulated echoes and coherence pathway
+What it probes: refocusing, stimulated echoes and coherence pathway
 bookkeeping.
 
 Block structure
@@ -45,8 +45,8 @@ previous one ended on, which is what keeps the waveform continuous:
 
 Run::
 
-    python sequences/sequence_generators/write_case2_tse.py
-    python sequences/sequence_generators/write_case2_tse.py --plot
+    python sequences/sequence_generators/write_tse.py
+    python sequences/sequence_generators/write_tse.py --plot
 """
 
 import argparse

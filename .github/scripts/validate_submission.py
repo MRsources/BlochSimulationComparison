@@ -5,7 +5,7 @@ Accepted signal layouts, one of:
 - ``signal``: a complex floating dataset, shape ``(n,)``
 - ``signal_real`` and ``signal_imag``: real floating datasets, same shape ``(n,)``
 
-``n`` is 5549 for ``case0``, 8192 for ``case1``, and 4096 for ``case2`` … ``case4``.
+``n`` is 5549 for ``case0``, 8192 for ``case1``, and 4096 for ``case2`` … ``case5``.
 Every value must be finite. ``submission.json`` is the sheet. ``README.md`` in
 a submission folder is generated later and is not part of the entry. Any other
 file is an optional run script: the name and the file type are not fixed, and
@@ -27,8 +27,8 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-EXPECTED_SAMPLES = {0: 5549, 1: 8192, 2: 4096, 3: 4096, 4: 4096}
-CASE_NAME = re.compile(r'case([0-4])\.(h5|hdf5)$', re.IGNORECASE)
+EXPECTED_SAMPLES = {0: 5549, 1: 8192, 2: 4096, 3: 4096, 4: 4096, 5: 4096}
+CASE_NAME = re.compile(r'case([0-5])\.(h5|hdf5)$', re.IGNORECASE)
 
 
 def kept_name(name: str) -> bool:
@@ -118,7 +118,7 @@ def check_case(path: Path) -> str:
     """Return a one-line success description or raise ``Reject``."""
     match = CASE_NAME.fullmatch(path.name)
     if match is None:
-        raise Reject('name must be case0.h5 … case4.h5')
+        raise Reject('name must be case0.h5 … case5.h5')
     case = int(match.group(1))
     expected = EXPECTED_SAMPLES[case]
     signal, kind = load_signal(path)
@@ -220,7 +220,7 @@ def check_submission_json(path: Path) -> str:
             raise Reject('case has unknown fields: ' + ', '.join(sorted(extra_case)))
         index = item.get('case')
         if isinstance(index, bool) or not isinstance(index, int) or index not in EXPECTED_SAMPLES:
-            raise Reject('case must be an integer from 0 to 4')
+            raise Reject('case must be an integer from 0 to 5')
         if index in seen_cases:
             raise Reject(f'case {index} is repeated')
         seen_cases.add(index)
@@ -284,7 +284,7 @@ def review(paths: list[Path]) -> tuple[bool, str]:
         match = CASE_NAME.fullmatch(name)
         if match is None:
             ok = False
-            lines.append(f'- `{name}`: failed, name must be case0.h5 … case4.h5')
+            lines.append(f'- `{name}`: failed, name must be case0.h5 … case5.h5')
             continue
         case = int(match.group(1))
         if case in seen:
@@ -302,7 +302,7 @@ def review(paths: list[Path]) -> tuple[bool, str]:
 
     if not seen and ok:
         ok = False
-        lines.append('- no case0.h5 … case4.h5 files')
+        lines.append('- no case0.h5 … case5.h5 files')
 
     missing = [f'case{n}.h5' for n in EXPECTED_SAMPLES if n not in seen]
     if missing:
