@@ -68,8 +68,8 @@ jobs:
       - name: Commit evaluation
         if: steps.gate.outputs.run == 'true'
         run: |
-          git add evaluation README.md
-          git add -A -- submissions
+          git add -- evaluation README.md ':!**/__pycache__/**' ':!**/*.pyc'
+          git add -A -- submissions ':!**/__pycache__/**' ':!**/*.pyc'
           if git diff --cached --quiet; then
             echo "evaluation unchanged"
             exit 0
