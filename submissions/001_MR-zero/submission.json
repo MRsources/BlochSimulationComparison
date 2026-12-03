@@ -14,5 +14,5 @@
     {"case": 2, "runtime_s": 2.8, "mrzero_runtime_s": 2.8},
     {"case": 3, "runtime_s": 1.1, "mrzero_runtime_s": 1.1},
     {"case": 4, "runtime_s": 1.2, "mrzero_runtime_s": 1.2}
-  ],
+  ]
 }
