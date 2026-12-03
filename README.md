@@ -27,9 +27,9 @@ These two folders stay as published, including the scanner constants beside the 
 
 Five comparisons. Cases 0–3 share one phantom. Case 4 repeats the EPI sequence on the phantom that carries the published `T2'`. Scanner constants and sequence details are in [sequences/README.md](sequences/README.md). The phantom grid is in [phantoms/brainweb/README.md](phantoms/brainweb/README.md).
 
-**Case 0, FID.** [sequences/case0_fid.seq](sequences/case0_fid.seq) on [phantoms/brainweb/challenge-brain-5mm.json](phantoms/brainweb/challenge-brain-5mm.json). No readout gradient, 1024 samples. Check for sign, conjugation, and scaling.
+**Case 0, FID.** [sequences/case0_fid.seq](sequences/case0_fid.seq) on [phantoms/brainweb/challenge-brain-5mm.json](phantoms/brainweb/challenge-brain-5mm.json). No readout gradient. Times are measured from the centre of the excitation pulse. A 180° pulse at 40 ms, phased 90° from the excitation (CPMG), refocuses a spin echo at 80 ms. 5549 samples, from 4 ms to 120 ms. Check for sign, conjugation, scale, and the refocused decay.
 
-**Case 1, RF-spoiled GRE.** [sequences/case1_gre.seq](sequences/case1_gre.seq) on the same phantom, where `T2'` is infinite. 64x64 samples. Steady state, spoiling, and gradient handling.
+**Case 1, RF-spoiled GRE.** [sequences/case1_gre.seq](sequences/case1_gre.seq) on the same phantom, where `T2'` is infinite. Two readouts in each TR, centered at 6 ms and 12 ms. 8192 samples, reconstructed as two 64×64 images. Steady state, spoiling, and gradient handling.
 
 **Case 2, TSE.** [sequences/case2_tse.seq](sequences/case2_tse.seq), four shots of 16 echoes, on the same phantom. 64x64 samples. Refocusing, stimulated echoes, and coherence pathways.
 

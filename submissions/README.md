@@ -25,7 +25,7 @@ with h5py.File('case0.h5', 'w') as handle:
     # or: handle.create_dataset('signal', data=adc)
 ```
 
-`adc` is one complex vector in acquisition order. Case 0 has 1024 samples. Cases 1–4 have 4096.
+`adc` is one complex vector in acquisition order. Case 0 has 5549 samples. Case 1 has 8192. Cases 2–4 have 4096.
 
 
 **Complete `submission.json`.** Copy the sheet from the repository root and fill it in.

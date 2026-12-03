@@ -5,8 +5,8 @@ Four Pulseq 1.5.0 files, with no extensions beyond LABEL. Case 4 uses `case3_epi
 
 | Case | File            | Sequence                         | Phantom            | Samples | What it probes                                         |
 | ---- | --------------- | -------------------------------- | ------------------ | ------- | ------------------------------------------------------ |
-| 0    | `case0_fid.seq` | FID, no readout gradient         | 5 mm slab          | 1024    | Sign, conjugation and scaling conventions              |
-| 1    | `case1_gre.seq` | GRE / FLASH, RF-spoiled          | `T2' = inf`        | 4096    | Steady state, spoiling, gradient handling              |
+| 0    | `case0_fid.seq` | FID, CPMG echo at 80 ms         | 5 mm slab          | 5549    | Sign, conjugation, scale, and the refocused decay      |
+| 1    | `case1_gre.seq` | GRE / FLASH, two echoes          | `T2' = inf`        | 8192    | Steady state, spoiling, gradient handling              |
 | 2    | `case2_tse.seq` | TSE, 4 shots × 16 echoes         | `T2' = inf`        | 4096    | Refocusing, stimulated echoes, coherence pathways      |
 | 3    | `case3_epi.seq` | EPI, single shot, 43.5 ms train  | `T2' = inf`        | 4096    | Gradient raster and timing, off-resonance accumulation |
 | 4    | `case3_epi.seq` | EPI (identical `.seq` to case 3) | `T2'` as published | 4096    | Intra-voxel dephasing / T2* modelling                  |
