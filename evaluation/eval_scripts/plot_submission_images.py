@@ -156,7 +156,7 @@ def _drop_split_plots(folder: Path, stem: str) -> None:
 
 # Open shapes and crosses, in plot order. The same index on every trace.
 _FID_MARKERS = 'ox^+sD*'
-_FID_MARKER_DT_MS = 0.3
+_FID_MARKER_DT_MS = 1.5
 _FID_FACE_ALPHA = 0.30
 
 
@@ -174,7 +174,7 @@ def _separate(ys: np.ndarray, gap: float) -> np.ndarray:
 
 
 def _marker_every(times_ms: np.ndarray) -> int:
-    """Samples between markers. One marker per 0.3 ms of this readout."""
+    """Samples between markers. One marker per 1.5 ms of this readout."""
     dwell_ms = float(np.median(np.diff(times_ms)))
     return max(1, int(round(_FID_MARKER_DT_MS / dwell_ms)))
 
@@ -331,8 +331,10 @@ def plot_case_grid(
     # K-space and magnitude take the range of that panel.
     n = len(names)
     side = 3.6
+    fig_h = n * (side + 0.35) + 0.55
+    tool_dy = (1 / 25.4) / fig_h  # 1 mm above the column titles
     fig, axes = plt.subplots(
-        n, 3, figsize=(side * 3 + 3.1, n * (side + 0.35) + 0.55), squeeze=False,
+        n, 3, figsize=(side * 3 + 3.1, fig_h), squeeze=False,
     )
     fig.suptitle(header(stem), fontproperties=bold_font(20), y=0.995)
     # Small inset on the left. The right margin leaves room for the last color bar.
@@ -356,9 +358,13 @@ def plot_case_grid(
     fig.canvas.draw()
     for row, name in enumerate(names):
         positions = [axes[row, col].get_position() for col in range(3)]
-        top = max(pos.y1 for pos in positions)
+        title_top = max(
+            axes[row, col].title.get_window_extent()
+            .transformed(fig.transFigure.inverted()).y1
+            for col in range(3)
+        )
         fig.text(
-            positions[0].x0, top + 0.03, name,
+            positions[0].x0, title_top + tool_dy, name,
             ha='left', va='bottom', fontproperties=bold_font(20),
         )
         for col, (*_rest, label, _floor, _fallback) in enumerate(columns):
