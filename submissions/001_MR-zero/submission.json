@@ -7,12 +7,12 @@
   "solver": "",
   "project_page": "https://github.com/MRsources/MRzero-Core",
   "paper": "https://doi.org/10.48550/arXiv.2002.04265",
-  "hardware": "Intel Core i7-12700K",
+  "hardware": "Intel Core i7-12700",
   "cases": [
-    {"case": 0, "runtime_s": 3.3, "mrzero_runtime_s": 3.3},
-    {"case": 1, "runtime_s": 9.4, "mrzero_runtime_s": 9.4},
-    {"case": 2, "runtime_s": 2.8, "mrzero_runtime_s": 2.8},
+    {"case": 0, "runtime_s": 1.4, "mrzero_runtime_s": 1.4},
+    {"case": 1, "runtime_s": 4.0, "mrzero_runtime_s": 4.0},
+    {"case": 2, "runtime_s": 0.9, "mrzero_runtime_s": 0.9},
     {"case": 3, "runtime_s": 1.1, "mrzero_runtime_s": 1.1},
-    {"case": 4, "runtime_s": 1.2, "mrzero_runtime_s": 1.2}
+    {"case": 4, "runtime_s": 1.1, "mrzero_runtime_s": 1.1}
   ]
 }

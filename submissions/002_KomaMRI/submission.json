@@ -1,0 +1,19 @@
+{
+  "group": "zMRI Lab (Prof. Zaiss)",
+  "tool_name": "KomaMRI",
+  "tool_version": "0.15.0",
+  "tool_commit": "",
+  "tool_date": "",
+  "solver": "CPU Bloch, 12 threads",
+  "project_page": "https://github.com/JuliaHealth/KomaMRI.jl",
+  "paper": "https://doi.org/10.1002/mrm.29635",
+  "hardware": "Intel Core i7-12700",
+  "cases": [
+    {"case": 0, "runtime_s": 18.618, "mrzero_runtime_s": 1.4},
+    {"case": 1, "runtime_s": 74.616, "mrzero_runtime_s": 4.0},
+    {"case": 2, "runtime_s": 66.134, "mrzero_runtime_s": 0.9},
+    {"case": 3, "runtime_s": 18.157, "mrzero_runtime_s": 1.1},
+    {"case": 4, "runtime_s": null, "mrzero_runtime_s": 1.1}
+  ],
+  "setup_notes": "100 spins per voxel on challenge-brain-5mm, density cutoff 1e-6. T2 only; T2' is not simulated, so case 4 is not a separate run."
+}
